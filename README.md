@@ -60,8 +60,24 @@ Next step for all 13: centroid vetting (is each dip on-target, or is a
 neighbouring star faking it?). After that, survivors would be reported via
 ExoFOP. Zero of the 13 are claimed as planets.
 
+## Centroid vetting of the 13 confirmed second events — 28 November 2026
+
+Full per-target verdicts: `centroid_singles_tally.md` (13 rows).
+Result: **0 CLEAN · 10 INCONCLUSIVE · 3 OFFSET.**
+The three offsets are dead as two-transit candidates — their second dip
+is on a neighbouring star, not the target: TIC 469212332 (0.71 px,
+7.5 sigma), TIC 464300749 (0.61 px, 4.1 sigma), TIC 120281155
+(0.50 px, 69.4 sigma). The 10 inconclusive events are undecided, not
+dead. There is no on-target two-transit survivor in this set.
+The plot above of TIC 469212332's two dips is kept as the record of
+the re-measurement; its second dip belongs to the star next door.
+
+For context, the same pipeline gave 21 centroid-clean survivors in
+round 1 and 36 in round 2 — 57 in total, a separate set from these 13.
+
 ## Files
 
 - `remeasure_singles_progress.csv` — the full 18-row re-measurement log
+- `centroid_singles_tally.md` — centroid vetting of the 13 confirmed second events (0 clean · 10 inconclusive · 3 offset)
 - `tic469212332_two_dips.png` — the two events of TIC 469212332, plotted from
   the cached public data (SAP flux, rolling-median detrend)
