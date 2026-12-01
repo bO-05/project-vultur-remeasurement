@@ -1,12 +1,53 @@
-# Progress, methods summary, and budget
+# Progress, methods, architecture, and current run rate
+
+*This document covers the setup as it actually runs today, with prices and rates as observed. The forward funding proposal (what a grant would buy next) is a separate document shared with the funding outreach — this repo records the present, not the pitch.*
 
 ## Methods in one page
 
-- **Sample:** all TESS stars with Tmag ≤ 13 (1,879,371), brightest-first, excluding TICs in the NASA Exoplanet Archive TOI list or confirmed-planet list at sample construction.
+- **Sample:** all TESS stars with Tmag ≤ 13 (1,879,371), brightest-first, in 200 shards of 9,397 stars. The scan deliberately covers everything; catalog cross-matching happens at the candidate stage and its results are published per candidate (`docs/NOVELTY_CHECK.md`).
 - **Detection** (`code/vultur_pipeline.py`): per star, one sector of SPOC 2-minute data where available, else QLP FFI light curves. Savitzky–Golay detrending at two windows; astropy Box Least Squares (periods 0.6 d to baseline/2, durations 0.04–0.33 d) with red-noise (CDPP-like) SNR; if no periodic flag, a matched-filter single-transit search (box widths 1.5–8 h). Thresholds: periodic SNR ≥ 9, SDE ≥ 7, ≥ 3 transits, duty cycle ≤ 0.25; single-transit SNR ≥ 11; depth window 400–40,000 ppm.
-- **Photometric vetting** (`code/vetting_bright.py`, `vetting_bright_r2.py`): odd/even depth consistency, secondary-eclipse search, blend/contamination screens from TIC metadata, implied-radius cut for the credible core.
+- **Photometric vetting** (`code/vetting_bright.py`, `code/vetting_bright_r2.py`): odd/even depth consistency, secondary-eclipse search, blend/contamination screens from TIC metadata, implied-radius cut for the credible core.
 - **Centroid vetting** (`code/centroid_bright.py`, `code/centroid_bright_r2.py`): difference-image centroid vs target position on TESSCut/SPOC pixel data; dispositions CENTROID-CLEAN / -INCONCLUSIVE / -OFFSET with offsets in pixels, arcsec, and sigma.
-- **Scale-up:** the bright-sample scan runs on 8 cloud boxes in shards of 9,397 stars, with hourly checkpointing; every shard's rows, errors, and flags are tallied and cross-checked by script at each checkpoint.
+- **Independent re-measurement** (`code/remeasure_singles.py`): different flux product, detrending and estimator than the search, verdict thresholds fixed in advance.
+
+## Architecture
+
+| Stage | Where it runs | What happens |
+|---|---|---|
+| Sample build | Local | TIC query → 1,879,371 stars, brightest-first, split into 200 shards of 9,397 |
+| Scan | 8 × Daytona cloud sandboxes (see run rate) | Each box takes one shard; 5–6 worker processes per box download light curves from MAST and run detection; per-star rows (scanned / error / flag) append to the shard CSV |
+| Checkpointing | Agent-orchestrated, hourly | Five snapshots per checkpoint; rows, errors and flags tallied and cross-checked by script; worker counts adjusted if a box's memory peak approaches its limit; finished shards rotate to the next queued shard |
+| Merge + shortlists | Local | Shard CSVs merge into one candidate file; shortlists cut by class, SNR and depth (the catalogued-flag bug found 1 Dec 2026 lived here — see the changes log) |
+| Vetting | Local + spot sandbox time | Photometric vetting on merged light curves; centroid vetting on TESSCut pixel cutouts; re-measurement on SAP flux |
+| Publication | This repo | Candidate tables, validation data, and methods notes pushed as results are verified |
+
+Data inputs are all public and free: TESS light curves and pixel data from MAST, catalog cross-matches from the NASA Exoplanet Archive and VizieR. No telescope time, no proprietary data, no per-star data cost — the only metered inputs are cloud compute and AI tooling.
+
+## Current run rate (factual, checked 1 Dec 2026)
+
+**Unit prices** — Daytona published rates (daytona.io/pricing; unchanged since the fleet was configured on 21 Nov 2026):
+
+| Resource | Published price |
+|---|---:|
+| Compute | $0.0504 per vCPU-hour |
+| Memory | $0.0162 per GiB-hour |
+| Storage | $0.000108 per GiB-hour (first 5 GiB free) |
+
+**Fleet configuration** — 8 sandboxes, snapshot `daytona-medium` (2 vCPU / 4 GiB RAM / 8 GiB disk):
+
+| Item | Calculation | Cost |
+|---|---|---:|
+| Per sandbox | 2 × $0.0504 + 4 × $0.0162 (+ ~$0.0003 storage) | **$0.1656 / hour** |
+| Fleet (8 boxes) | 8 × $0.1656 | **$1.3248 / hour** |
+| Fleet per day | $1.3248 × 24 | **≈ $31.80 / day** |
+
+Workers per box (5–6) do not change the price — billing is on reserved resources, not CPU use.
+
+**Observed throughput** — from the hourly checkpoint logs (checkpoints 225–226, 1 Dec 2026, and the preceding days): fleet pace ranges **~72–132 stars/minute** depending on MAST latency and shard mix; the scan is download-latency-bound, not compute-bound. That makes the effective scan cost **≈ $0.17–0.31 per 1,000 stars**.
+
+**Spend so far** — the fleet runs on prepaid Daytona credit of $1,096.78 (balance screenshot, 19 Nov 2026). A tracked estimate put ~$182 spent by 27 Nov (~$915 remaining); at the current burn the estimated remaining balance on 1 Dec is roughly $750–800. *Labelled an estimate: Daytona's API key cannot read billing, so balances are tracked from the starting balance minus metered fleet time, not read from a dashboard API.*
+
+**AI tooling (current, self-funded)** — the pipeline is built and run by AI agents under Gilang Adam's direction. The agent platforms in use are subscription products, not metered credits: Muse (primary agent; published plans: Power $20/month, Maximum $100/month), Claude (cross-check sessions; Pro $20/month, Max $100/month), ChatGPT/Codex (Plus $20/month) and Google AI/Gemini (Pro $19.99/month). These are currently paid out of pocket and are *not* covered by the Daytona credit above — which is why any forward budget lists them as their own line.
 
 ## Progress log (condensed)
 
@@ -18,21 +59,11 @@
 | 26 Nov | Centroid vetting of both cores complete: **57 centroid-clean** (21 + 36) |
 | 27 Nov | Singles vetting complete: 3,048 → 39 survivors (20 planet-plausible); multisector second-transit search on the 20 |
 | 28 Nov | Independent re-measurement (13/2/3) + centroid vetting of second events (0 clean / 10 inconclusive / 3 offset), published openly |
-| 1 Dec | Full-sample scan at 61.37% (1,153,432 / 1,879,371), still running |
+| 1 Dec | Full-sample scan at 61.6% (1,157,663 / 1,879,371), still running; archive + EB-catalog cross-match published (`docs/NOVELTY_CHECK.md`) |
 
-## Budget — what $2,500 buys (estimates, at the observed ~$32/day fleet burn)
+## Funding note
 
-| Item | Estimate |
-|---|---:|
-| Finish the scan (725,939 rows remaining; ~5–9 fleet-days depending on pace/MAST conditions) | $250 |
-| Photometric + centroid vetting of the new flags from the remaining 39% (fleet time + reruns) | $400 |
-| Injection–recovery at scale (hundreds of injections across period × depth × magnitude bins; fleet time) + larger known-object recovery run | $600 |
-| Multisector / re-measurement follow-up of surviving candidates, SPOC 2-min cross-checks | $350 |
-| Model credits for agent-run vetting, re-measurement, and reporting sessions | $600 |
-| Reserve for follow-up sectors / reruns after vetting surprises | $300 |
-| **Total** | **$2,500** |
-
-All figures are estimates from the project's actual observed costs (fleet $1.3248/hour), not quotes. Compute credits or model credits in place of cash cover the same line items. Deliverables for the funded phase: completed sample scan, full vetting + centroid disposition of all flags, a published completeness curve from the injection run, an updated candidate table, and a public final report — including if the result is a calibrated null.
+A detailed, line-by-line funding proposal for the completion phase (finishing the scan, vetting the remaining flags, injection–recovery at scale, and the AI-tooling subscriptions above) is maintained separately and shared with the project's grant outreach, so that this repository stays a record of the work and its actual costs rather than a pitch. The run rate above is the factual basis every figure in that proposal is built from.
 
 ## Thresholds, fixes and changes log
 
