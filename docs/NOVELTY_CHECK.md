@@ -42,6 +42,10 @@ The fleet scan sample (all stars with Tmag ≤ 13) was never catalog-filtered �
 | 271581073 | TOI false positive | TOI 1101.01 | 0.036% |
 | 453464017 | TOI false positive | TOI 1993.01 | 0.015% |
 
+## Eclipsing-binary catalog cross-match (same day)
+
+The 57 were also checked against the two TESS eclipsing-binary catalogs on VizieR — Prša et al. 2022 (4,584 EBs, sectors 1–26, short cadence) and Kostov et al. 2025 (7,936 EBs): **zero of the 57 appear in either.** That does not prove none of them is an EB — both catalogs cover limited sectors/cadences, and our own vetting already classed most flags as likely EBs on light-curve shape — but none of the survivors is a *catalogued* EB. (One caution from this check itself: the IJspeert et al. 2024 OBAF table on VizieR is a search-*sample* table, not a detection list — membership in it says nothing about a star, and it was not used.)
+
 ## What this means, both ways
 
 - **Against us:** any claim that all 57 are new is false, and earlier versions of this pack's tables (published hours earlier, same day) did not yet carry the catalog status. The 2 known false positives also passed our vetting — a real measure of its limits.
