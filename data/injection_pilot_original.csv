@@ -1,0 +1,7 @@
+case,host_tic,host_sector,host_author,injected_period_d,injected_depth_ppm,injected_dur_h,recovered,recovered_period_d,recovered_depth_ppm,recovered_snr,vetting_disposition,note,n_injected_events
+hot_subNeptune,167007932,1,SPOC,2.3,6000,2.5,periodic,2.3002205547421006,2410.420075204807,54.08574936351149,SURVIVOR-PC,oe_diff_sigma=0.64 sec_sigma=1.85,12
+warm_Neptune,206478967,3,QLP,5.1,2500,3.0,no,,,,,best BLS snr=6.3 sde=8.7 n_tr=5 P=5.10; single search snr=4.6 depth=2046ppm dur=2.50h isolated=False,5
+deep_hotJupiter,219196549,5,QLP,9.7,12000,4.0,no,,,,,best BLS snr=7.0 sde=6.9 n_tr=3 P=11.42; single search snr=15.1 depth=8990ppm dur=8.00h isolated=True,3
+shallow_superEarth,340005596,8,SPOC,3.8,900,2.0,no,,,,,best BLS snr=19.9 sde=8.3 n_tr=2 P=11.92; single search snr=13.1 depth=1203ppm dur=8.00h isolated=True,6
+long_period_2transit,317154257,12,QLP,13.5,4000,5.0,no,,,,,best BLS snr=4.7 sde=5.0 n_tr=10 P=2.78; single search snr=5.3 depth=1095ppm dur=8.00h isolated=False,2
+single_transit,238398868,34,SPOC,,3000,6.0,single_transit,,687.7482478840161,12.597632781025533,SURVIVOR-PC,event epoch offset 0.00 d,1
