@@ -30,3 +30,13 @@ Read plainly: the detector finds injected signals, epoch/period assignment for f
 The multisector second-transit claims were re-measured with a different flux product (SAP), different detrending (1-day rolling median, event masked), and a different estimator than the search that produced them, with verdict thresholds fixed before the run: 13 CONFIRMED (dip persists), 2 REJECTED, 3 INCONCLUSIVE. Centroid vetting of the 13 then found 0 cleanly on-target, 10 inconclusive, 3 offset onto neighbouring stars. Full data: `data/remeasure_singles_progress.csv`, `data/centroid_singles_tally.md`.
 
 Lesson recorded, not hidden: the box-filter second-transit method had a ~100% false-alarm rate at these depths in prototype testing, and its 18-for-20 "upgrades" were treated as the method's signature, not as candidates, until the independent checks above dispositioned them.
+
+## 4. Blind recovery at scale (found 1 Dec 2026, after the novelty check)
+
+The vetting shortlists were never catalog-filtered (root cause in `NOVELTY_CHECK.md`), so the full chain — scan, photometric vetting, centroid vetting — unknowingly processed known objects and dispositioned them blind. Outcome for the 17 catalogued stars among the 57 centroid-clean survivors:
+
+- **12/12 confirmed planets** in the set were passed as clean survivors — an inadvertent end-to-end recovery test an order of magnitude larger than the deliberate control, with periods recovered to 0.002–0.071%.
+- **3 known TOI candidates** also passed (consistent — they are still candidates).
+- **2 known false positives passed too** (TOI 1101.01, TOI 1993.01). Vetting is not perfect, and this is the cleanest measurement of that imperfection we have.
+
+Blind recovery does not rescue the novelty of those 17 — they are known, and the candidate table now says so. What it does is validate the chain on real survey data rather than on a hand-picked control list.

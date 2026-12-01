@@ -33,3 +33,13 @@
 | **Total** | **$2,500** |
 
 All figures are estimates from the project's actual observed costs (fleet $1.3248/hour), not quotes. Compute credits or model credits in place of cash cover the same line items. Deliverables for the funded phase: completed sample scan, full vetting + centroid disposition of all flags, a published completeness curve from the injection run, an updated candidate table, and a public final report — including if the result is a calibrated null.
+
+## Thresholds, fixes and changes log
+
+The care discipline this project works to: thresholds are set before a measurement run, and changes or bug fixes after the fact are documented rather than silently absorbed.
+
+- **Detection/vetting thresholds** are constants in the published code (`code/`), unchanged between the deliberate control run and the survey scan.
+- **Re-measurement verdict thresholds** (what counts as CONFIRMED / REJECTED / INCONCLUSIVE) were fixed before the run and published with the original note (`docs/REMEASUREMENT.md`).
+- **Injection pilot recalibration:** the first injection run's epoch scoring was mis-calibrated; results were re-scored and both versions are published (`data/injection_pilot_original.csv`, `data/injection_pilot_recal.csv`) rather than replacing the original quietly.
+- **Centroid filing bug:** an early centroid run mis-filed results between rounds; caught, fixed, and both rounds re-run — the tallies in this pack are from the corrected runs.
+- **Catalog cross-match gap (found 1 Dec 2026):** the vetting shortlist builder never applied the merge step's catalogued flag, so known planets entered vetting. Found by a fresh archive cross-match, root-caused in `docs/NOVELTY_CHECK.md`, catalog status now published per-candidate, and the builder is being fixed before the next vetting round.

@@ -6,11 +6,11 @@ A solo project by Gilang Adam (Jakarta), run with AI agents on a small self-fund
 
 ![Scan progress](assets/scan_progress.png)
 
-1,879,371 stars (Tmag ≤ 13, brightest first), pre-filtered against the TOI and confirmed-planet lists. As of 1 Dec 2026: **1,153,432 processed, 459,941 raw flags, 117 of 200 shards complete**, on 8 boxes at ~$32/day. Raw flags are not candidates — most are eclipsing binaries and systematics, which is what the vetting below is for.
+1,879,371 stars (Tmag ≤ 13, brightest first) — the scan covers everything; catalog cross-matching happens at the candidate stage, and its results are published per candidate. As of 1 Dec 2026: **1,153,432 processed, 459,941 raw flags, 117 of 200 shards complete**, on 8 boxes at ~$32/day. Raw flags are not candidates — most are eclipsing binaries and systematics, which is what the vetting below is for.
 
 ## The candidates
 
-![The 57 centroid-clean candidates](assets/candidates_scatter.png)
+![The 57 centroid-clean survivors, cross-matched](assets/candidates_scatter.png)
 
 Two vetting rounds over the scanned portion, then centroid vetting to check each dip is actually on the target star:
 
@@ -21,15 +21,17 @@ Two vetting rounds over the scanned portion, then centroid vetting to check each
 | Credible core (Rp ≤ 2 Rjup, ≥ 4 transits) | 40 | 142 |
 | **Centroid-clean** | **21** | **36** |
 
-The full list of **57 centroid-clean candidates** — TIC, coordinates, period, depth, SNR, implied radius, centroid offset — is in `data/centroid_clean_candidates.csv`. Strongest five:
+Then the step that matters most — a fresh cross-match against the NASA Exoplanet Archive (1 Dec 2026, `docs/NOVELTY_CHECK.md`). Of the 57 survivors: **40 are not in the archive**, 12 are confirmed planets the pipeline re-detected *blind* (the shortlists were never catalog-filtered — root cause documented in the novelty check), 3 are known TOI candidates, and 2 are known false positives that our vetting wrongly passed.
+
+The full table — TIC, coordinates, period, depth, SNR, implied radius, centroid offset, and catalog status — is in `data/centroid_clean_candidates.csv`. Strongest five *uncatalogued*:
 
 | TIC | Period (d) | Depth (ppm) | SNR | Implied Rp (Rjup) |
 |---|---:|---:|---:|---:|
-| 230982885 | 2.07 | 12,257 | 156.8 | 1.22 |
-| 267263253 | 4.13 | 8,599 | 130.9 | 1.43 |
 | 357911163 | 2.39 | 12,448 | 118.3 | 1.32 |
 | 320913313 | 2.73 | 3,498 | 112.8 | 1.58 |
 | 394340319 | 3.04 | 6,746 | 111.8 | 1.53 |
+| 256162644 | 2.71 | 14,947 | 106.7 | 1.49 |
+| 305839017 | 3.01 | 13,504 | 90.2 | 1.39 |
 
 ## Does the pipeline actually work?
 
