@@ -1,83 +1,61 @@
-# Project VULTUR — independent re-measurement of 18 claimed second transits
+# Project VULTUR — a solo, AI-agent search for missed transiting planets in NASA's TESS archive
 
-**Author:** Gilang Adam (Jakarta) — Project VULTUR, a solo search for uncatalogued
-exoplanet candidates in NASA's public TESS archive.
-**Date of this run:** 28 November 2026.
-**Data:** public TESS light curves (MAST / QLP and SPOC products). Anyone can
-re-extract every number below from the public archive.
+**Author:** Gilang Adam (Jakarta, Indonesia) — independent AI product engineer.
+**Contact:** giladam01@gmail.com · Portfolio: https://asynchronope.tech · GitHub: https://github.com/bO-05
+**Status of this document:** evidence pack, 1 December 2026. Everything below is checkable from the files in this repository or from the public TESS archive (MAST). Nothing here is claimed as a discovery.
 
-## Why this exists
+## What VULTUR is
 
-A box-filter multi-sector search over stars with a single known transit-like
-event produced 18 claimed *second* events. That search method had a ~100%
-false-alarm rate at these depths in prototype testing, so none of the 18 was
-believed. Each claimed event was therefore re-measured by a different method:
+A search of NASA's public TESS light curves for transiting candidates that earlier searches were likely to miss — especially **single transits, long periods, and signals blended with neighbouring stars**. The sample is pre-filtered against the NASA Exoplanet Archive TOI list and confirmed-planet list, so every flag is, by construction, uncatalogued at scan time (and re-checked per candidate).
 
-- **Flux product:** SAP flux (the original search used pipeline-default products)
-- **Detrending:** 1.0-day rolling-median filter with the event masked out
-  (original: Savitzky–Golay flattening)
-- **Estimator:** local in-vs-out median depth on a centre/duration grid, plus a
-  fixed-centre, fixed-duration estimator (original: global box scan)
-- **Significance:** red-noise sigma from same-width boxes placed across the
-  whole sector (original: box-scan MAD)
+The work is run by one person with AI agents (built with Muse), on a small self-funded cloud fleet. The point of this pack is that a reader can verify that in minutes — scale, method, validation, candidates, and failures included.
 
-Verdict thresholds were fixed *before* the run:
+## Scale — verified progress (checkpoint 225, 1 Dec 2026, ~17:47 WIB)
 
-- **CONFIRMED** — fitted depth ≥ 0.5× claimed, red-noise SNR ≥ 5, fixed depth ≥ 0.5× claimed
-- **REJECTED** — fitted depth < 0.3× claimed and consistent with zero at red-noise level
-- **INCONCLUSIVE** — anything in between, or the event sits near a data gap/edge
+| | |
+|---|---|
+| Sample | 1,879,371 stars, Tmag ≤ 13, brightest-first, in shards of 9,397 |
+| Processed | **1,153,432 rows (61.37%)** |
+| Raw flags (unvetted) | 459,941 |
+| Shards complete | 117 of 200 |
+| Fleet | 8 cloud boxes, ~$1.32/hour total (~$32/day), download-latency-bound |
+| Remaining | 725,939 rows |
 
-The run was executed offline from locally cached light curves, because MAST
-was unreachable from the author's network that morning.
+Raw flags are **not** candidates. Most will be eclipsing binaries and systematics; that is what the vetting below is for.
 
-## Result: 13 CONFIRMED · 2 REJECTED · 3 INCONCLUSIVE
+## Validation before discovery claims
 
-Full per-target measurements: [`remeasure_singles_progress.csv`](remeasure_singles_progress.csv) (18 rows).
+**Known-planet control — 8/8.** Before trusting the pipeline on unknown stars, it was run on 8 known TESS planets. It re-detected all 8, recovering catalog periods to within **0.014–0.082%**. Full table: `data/control_known_planets.csv`; honest caveats (including that recovered depths run systematically below catalog depths for several targets) in `docs/VALIDATION.md`.
 
-Two examples:
+**Injection–recovery — pilot only, and we say so.** A 6-case recalibrated pilot recovered 2 injections as periodic, 2 as single events at offset epochs, and 1 as a single transit; 1 long-period 2-transit case was missed, and 1 recovered periodic was falsely rejected by vetting as an eclipsing binary. That is a smoke test, **not** a completeness curve. Doing this properly, at scale, is one of the specific things outside funding would pay for (`docs/VALIDATION.md`, `data/injection_pilot_recal.csv`).
 
-| TIC | Claimed 2nd event | Re-measured | Verdict |
-|---|---|---|---|
-| 447447071 | 5,674 ppm, SNR 15.6 | **−569 ppm** (fixed SNR −0.6) | REJECTED — the dip is not there |
-| 469212332 | 1,098 ppm, SNR 10.2 | **1,220 ppm**, SNR 8.1 | CONFIRMED — the dip persists |
+## Vetting results so far
 
-TIC 447447071 was the author's favourite candidate (smaller implied planet,
-stronger claimed signal). It did not survive.
+Periodic candidates (two rounds over the scanned portion):
 
-TIC 469212332: first event BTJD 2288.75 (sector 36), second event BTJD 3058.51
-(sector 64) — 769.8 days apart, each ~4 hours.
+| | Round 1 | Round 2 |
+|---|---|---|
+| TICs vetted | 732 | 2,887 |
+| Passed photometric vetting (SURVIVOR-PC) | 215 | 705 |
+| Likely eclipsing binaries | 488 | 2,056 |
+| Blend-suspects | 29 | 126 |
+| Credible core (Rp ≤ 2 Rjup, ≥ 4 transits) | 40 | 142 |
+| **Centroid-clean (dip on target star)** | **21** | **36** |
 
-![TIC 469212332 — the same star dimming twice](tic469212332_two_dips.png)
+**The 57 centroid-clean survivors are listed in full** — TIC, coordinates, period, depth, SNR, transits, implied radius, centroid offset — in `data/centroid_clean_candidates.csv`. They are **candidates, not discoveries**: they still need follow-up (additional sectors, SPOC 2-minute cross-checks, and ultimately ExoFOP reporting, which has not been done yet).
 
-## What CONFIRMED does not mean
+Single-transit candidates: 3,048 vetted → 39 photometric survivors, 20 planet-plausible. A multisector search for second transits, an **independent re-measurement** (different flux product, detrending, and estimator; thresholds fixed before the run), and centroid vetting of those second events are written up in the re-measurement note (`data/remeasure_singles_progress.csv`, `data/centroid_singles_tally.md`). Headline of that sub-result, stated plainly: 13 dips confirmed real, 2 rejected, 3 inconclusive — and centroid vetting then showed **0 of the 13 second events cleanly on-target** (10 inconclusive, 3 on neighbouring stars, including the author's favourite candidate). We publish that because a search that only publishes its wins cannot be trusted on its wins. The original stand-alone write-up of that experiment is preserved verbatim at `docs/REMEASUREMENT.md`.
 
-CONFIRMED means only that a dip persists under re-measurement with a different
-flux product, detrending, and estimator, on the **same** light curve. It is a
-robustness check, not an independent detection. It does **not** mean the dip is
-on the target star, and it does **not** mean any of the 13 is a planet.
+## Code
 
-Next step for all 13: centroid vetting (is each dip on-target, or is a
-neighbouring star faking it?). After that, survivors would be reported via
-ExoFOP. Zero of the 13 are claimed as planets.
+`code/` contains the actual pipeline used: detection (`vultur_pipeline.py`), photometric vetting (`vetting_bright.py`, `vetting_bright_r2.py`), centroid vetting (`centroid_bright.py`, `centroid_bright_r2.py`), injection testing (`inject_test.py`), and the independent re-measurement (`remeasure_singles.py`). All data inputs are public (MAST / NASA Exoplanet Archive); no accounts or keys are required to reproduce the methods.
 
-## Centroid vetting of the 13 confirmed second events — 28 November 2026
+## What outside support would fund
 
-Full per-target verdicts: `centroid_singles_tally.md` (13 rows).
-Result: **0 CLEAN · 10 INCONCLUSIVE · 3 OFFSET.**
-The three offsets are dead as two-transit candidates — their second dip
-is on a neighbouring star, not the target: TIC 469212332 (0.71 px,
-7.5 sigma), TIC 464300749 (0.61 px, 4.1 sigma), TIC 120281155
-(0.50 px, 69.4 sigma). The 10 inconclusive events are undecided, not
-dead. There is no on-target two-transit survivor in this set.
-The plot above of TIC 469212332's two dips is kept as the record of
-the re-measurement; its second dip belongs to the star next door.
+See `docs/PROGRESS_AND_BUDGET.md`. In short: finish the remaining 39% of the sample, vet its flags the same way, and run injection–recovery at a scale that produces a real completeness curve — so the final result, candidates or null, is calibrated. Estimated total: **$2,500**, mostly cloud compute at ~$32/day plus model credits for the agent-run vetting. Compute or model credits in place of cash work equally well.
 
-For context, the same pipeline gave 21 centroid-clean survivors in
-round 1 and 36 in round 2 — 57 in total, a separate set from these 13.
+## What VULTUR is not
 
-## Files
-
-- `remeasure_singles_progress.csv` — the full 18-row re-measurement log
-- `centroid_singles_tally.md` — centroid vetting of the 13 confirmed second events (0 clean · 10 inconclusive · 3 offset)
-- `tic469212332_two_dips.png` — the two events of TIC 469212332, plotted from
-  the cached public data (SAP flux, rolling-median detrend)
+- No candidate here is a confirmed or validated planet.
+- No statistical validation (e.g. vespa/FPP) has been run on the 57.
+- Nothing has been submitted to ExoFOP yet (that step requires the author's own account and will follow the remaining checks).
