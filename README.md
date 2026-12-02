@@ -6,7 +6,7 @@ A solo project by Gilang Adam (Jakarta), run with AI agents on a small self-fund
 
 ![Scan progress](assets/scan_progress.png)
 
-1,879,371 stars (Tmag ≤ 13, brightest first) — the scan covers everything; catalog cross-matching happens at the candidate stage, and its results are published per candidate. As of 1 Dec 2026: **1,157,663 processed, 461,707 raw flags, 117 of 200 shards complete**, on 8 boxes at ~$32/day. Raw flags are not candidates — most are eclipsing binaries and systematics, which is what the vetting below is for.
+1,879,371 stars (Tmag ≤ 13, brightest first) — the scan covers everything; catalog cross-matching happens at the candidate stage, and its results are published per candidate. As of 2 Dec 2026: **1,219,103 processed, 487,581 raw flags, 125 of 200 shards complete**, on 8 boxes at ~$32/day. Raw flags are not candidates — most are eclipsing binaries and systematics, which is what the vetting below is for.
 
 ## The candidates
 
@@ -56,7 +56,7 @@ Full write-up, preserved as originally published: `docs/REMEASUREMENT.md`.
 
 ## What support would do
 
-Finish the remaining 721,708 stars, vet their flags the same way, and run injection–recovery at scale — so the end result, candidates or a calibrated null, can be trusted. Costed at **$2,500** from the project's real burn rate; compute or model credits cover the same items.
+Finish the remaining 660,268 stars, vet their flags the same way, and run injection–recovery at scale — so the end result, candidates or a calibrated null, can be trusted. Costed at **$2,500** from the project's real burn rate; compute or model credits cover the same items.
 
 ## Not claimed
 
